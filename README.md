@@ -73,3 +73,70 @@ export default defineConfig([
 ])
 
 ```
+
+## WiringKit
+
+Texts and feature flags can be changed from the superadmin panel
+without shipping a new version. The integration lives in
+`src/wiring`:
+
+| File | What it holds |
+| --- | --- |
+| `copy.ts` | Every app text, per locale. English is the default |
+| `flags.ts` | Feature flags and their in-code defaults |
+| `index.ts` | `createWiring`, hooks and `loadWiringConfig` |
+
+On startup `src/main.tsx` loads the remote config from the API and
+applies it over the in-code defaults:
+
+```ts
+void loadWiringConfig(`${API_URL}/wiring-config`);
+```
+
+If the endpoint cannot be reached, the defaults keep working. The
+backend side (table and endpoints) is documented in the
+[WiringKit backend manual](https://github.com/EriickChavez/wiringkit#backend-manual),
+and the editor is `@wiringkit/panel`, embedded in superadmin-panel.
+
+### Copy (texts)
+
+The device language picks the locale. A locale may be incomplete:
+anything missing falls back to English. Add a text in `copy.ts`:
+
+```ts
+export const copy = createCopy({
+  en: { home: { greeting: 'Hello, {name}' } },
+  es: { home: { greeting: 'Hola, {name}' } },
+});
+```
+
+Use it in a component:
+
+```tsx
+const copy = useCopy();
+<h1>{formatCopy(copy.home.greeting, { name: firstName })}</h1>
+```
+
+From the panel, the same text is edited as `en.home.greeting` and
+`es.home.greeting`. Placeholders like `{name}` must exist in every
+locale; the panel flags rows where one is missing.
+
+### Feature flags
+
+Define the flag and its default in `flags.ts`:
+
+```ts
+export const flags = createFeatureFlags({
+  showChecklist: true,
+});
+```
+
+Gate UI with the hook:
+
+```tsx
+const showChecklist = useFeatureFlag('showChecklist');
+{showChecklist && <Checklist steps={steps} />}
+```
+
+The panel toggles it remotely; the in-code value is only the default
+used before the config loads or if it fails.
