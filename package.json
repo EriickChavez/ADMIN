@@ -13,6 +13,8 @@
     "@fontsource-variable/montserrat": "^5.3.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.104.5",
+    "@wiringkit/core": "^0.1.0",
+    "@wiringkit/react": "^0.1.0",
     "axios": "^1.20.0",
     "lucide-react": "^1.61.0",
     "react": "^19.3.1",

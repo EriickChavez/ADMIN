@@ -21,6 +21,8 @@ import { Card } from "../../shared/components/ui/Card";
 import { EmptyState } from "../../shared/components/ui/EmptyState";
 import { PageHeader } from "../../shared/components/ui/PageHeader";
 import { useMatches } from "../matches";
+import { useCopy, useFeatureFlag } from "../../wiring";
+import { formatCopy } from "@wiringkit/core";
 
 const parseDate = (date: string) => new Date(`${date}T00:00:00`);
 
@@ -180,6 +182,8 @@ function HomeSkeleton() {
 }
 
 export function HomePage() {
+  const copy = useCopy();
+  const showChecklist = useFeatureFlag("showChecklist");
   const { user } = useAuth();
   const { tournament, isLoading } = useMyTournament();
   const { categories, isLoading: loadingCategories } = useCategories(
@@ -226,7 +230,7 @@ export function HomePage() {
   return (
     <div className="min-w-0">
       <PageHeader
-        title={`Hola, ${firstName}`}
+        title={formatCopy(copy.home.greeting, { name: firstName })}
         description={
           tournament
             ? "Este es el resumen de tu torneo."
@@ -444,7 +448,7 @@ export function HomePage() {
           )}
         </div>
 
-        <Checklist steps={steps} />
+        {showChecklist && <Checklist steps={steps} />}
       </div>
     </div>
   );
