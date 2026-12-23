@@ -230,7 +230,7 @@ export function HomePage() {
   return (
     <div className="min-w-0">
       <PageHeader
-        title={formatCopy(copy.home.greeting, { name: firstName })}
+        title={formatCopy(copy.HOME_GREETING, { name: firstName })}
         description={
           tournament
             ? "Este es el resumen de tu torneo."
